@@ -26,7 +26,7 @@ node scripts/gen-licenses.mjs   # 의존성을 바꾼 뒤 라이선스 화면 �
 
 | 항목 | 방법 |
 | --- | --- |
-| AI 인식 (Firebase AI Logic + Gemini) | 프로젝트 루트에 `google-services.json`을 두면 `app.config.ts`가 Firebase 플러그인을 켠다. 없으면 AI 인식만 꺼지고 나머지는 동작한다. |
+| AI 인식 (Firebase AI Logic + Gemini) | 프로젝트 루트에 `google-services.json`을 두고 `npx expo prebuild --clean` 후 다시 빌드한다. `app.config.ts`(플러그인)와 `react-native.config.js`(네이티브 링크)가 파일 유무로 Firebase를 켜고 끈다. 없으면 AI 인식만 꺼지고 나머지는 동작한다. |
 | App Check | 개발 빌드는 디버그 프로바이더, 릴리스는 Play Integrity. 디버그 토큰은 Firebase 콘솔 App Check에 등록한다. |
 | Gemini 모델 | 기본 `gemini-2.5-flash-lite`. `EXPO_PUBLIC_GEMINI_MODEL`로 바꿀 수 있다. |
 | 개인정보처리방침 | `EXPO_PUBLIC_PRIVACY_URL`에 공개 페이지 주소를 넣는다. |
