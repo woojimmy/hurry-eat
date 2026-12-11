@@ -1,0 +1,26 @@
+# E2E-REG-06 지난 날짜 → 제조일자야 → +1개월
+appId: com.woojimmy.hurryeat
+---
+- launchApp:
+    clearState: true
+- openLink: "hurryeat://e2e?today=2026-11-05T08:00&reset=1&ai=date_only_past"
+- tapOn:
+    id: "fab-register"
+- tapOn:
+    id: "btn-shoot"
+- tapOn:
+    id: "popup-mfg"
+- tapOn:
+    id: "quick-1m"
+- tapOn:
+    id: "input-name"
+- inputText: "식빵"
+- hideKeyboard
+- tapOn:
+    id: "btn-save"
+- tapOn:
+    id: "btn-done"
+- tapOn:
+    id: "item-식빵"
+- assertVisible: "2026.10.20"
+- assertVisible: "2026.11.20"

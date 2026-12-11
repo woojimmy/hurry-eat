@@ -1,0 +1,23 @@
+# E2E-ITEM-06 잘못 등록 삭제
+appId: com.woojimmy.hurryeat
+---
+- launchApp:
+    clearState: true
+- openLink: "hurryeat://e2e?today=2026-11-05T08:00&reset=1&seed=basic"
+- scrollUntilVisible:
+    element:
+      id: "item-배추김치"
+- tapOn:
+    id: "item-배추김치"
+- tapOn:
+    id: "btn-delete"
+- tapOn: "취소"
+- assertVisible:
+    id: "detail-name"
+- tapOn:
+    id: "btn-delete"
+- tapOn: "삭제"
+- assertNotVisible:
+    id: "item-배추김치"
+- assertNotVisible:
+    id: "snackbar-undo"

@@ -1,0 +1,26 @@
+# E2E-REG-02 수동 등록 최소 + E2E-REG-03 이름 누락
+appId: com.woojimmy.hurryeat
+---
+- launchApp:
+    clearState: true
+- openLink: "hurryeat://e2e?today=2026-11-05T08:00&reset=1"
+- tapOn:
+    id: "fab-register"
+- tapOn:
+    id: "btn-manual"
+- tapOn:
+    id: "input-expiry"
+- inputText: "2026-11-06"
+- assertVisible: "이름을 적어줘"
+- tapOn:
+    id: "input-name"
+- inputText: "두부"
+- hideKeyboard
+- tapOn:
+    id: "btn-save"
+- tapOn:
+    id: "btn-done"
+- assertVisible: "얼른먹어"
+- assertVisible:
+    id: "item-두부"
+- assertVisible: "D-1"

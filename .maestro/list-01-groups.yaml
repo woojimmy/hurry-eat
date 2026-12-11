@@ -1,0 +1,16 @@
+# E2E-LIST-01 그룹 분류 + E2E-LIST-03 재실행 유지
+appId: com.woojimmy.hurryeat
+---
+- launchApp:
+    clearState: true
+- openLink: "hurryeat://e2e?today=2026-11-05T08:00&reset=1&seed=basic"
+- assertVisible: "🚨 기한 지남"
+- assertVisible: "D+2"
+- assertVisible: "냉동 12일째"
+- assertVisible: "우유 ×2"
+- stopApp
+- launchApp
+- openLink: "hurryeat://e2e?today=2026-11-05T08:00"
+- assertVisible:
+    id: "item-요거트"
+- assertVisible: "D+2"

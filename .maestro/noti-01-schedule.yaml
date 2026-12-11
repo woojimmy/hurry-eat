@@ -1,0 +1,23 @@
+# E2E-NOTI-01 묶음 예약 + E2E-NOTI-03 처리하면 빠짐
+appId: com.woojimmy.hurryeat
+---
+- launchApp:
+    clearState: true
+- openLink: "hurryeat://e2e?today=2026-11-05T08:00&reset=1&seed=basic"
+- tapOn:
+    id: "btn-settings"
+- tapOn:
+    id: "row-debug"
+- assertVisible: "예약된 알림 5개"
+- assertVisible: "오늘 챙길 거 2개 있어!"
+- back
+- back
+- swipe:
+    from:
+      id: "item-두부"
+    direction: LEFT
+- tapOn:
+    id: "btn-settings"
+- tapOn:
+    id: "row-debug"
+- assertVisible: "계란 3일 남았어"

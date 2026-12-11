@@ -1,0 +1,12 @@
+# E2E-REG-11 AI 실패 → 안내 + 빈 확인 폼
+appId: com.woojimmy.hurryeat
+---
+- launchApp:
+    clearState: true
+- openLink: "hurryeat://e2e?today=2026-11-05T08:00&reset=1&ai=error"
+- tapOn:
+    id: "fab-register"
+- tapOn:
+    id: "btn-shoot"
+- assertVisible: "글씨가 너무 흐려서 못 읽겠어.*"
+- assertVisible: "이름을 적어줘"

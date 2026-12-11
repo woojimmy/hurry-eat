@@ -1,0 +1,26 @@
+# E2E-REG-13 하루 한도
+appId: com.woojimmy.hurryeat
+---
+- launchApp:
+    clearState: true
+- openLink: "hurryeat://e2e?today=2026-11-05T08:00&reset=1&ai=use_by_future"
+- tapOn:
+    id: "btn-settings"
+- tapOn:
+    id: "row-debug"
+- tapOn:
+    id: "debug-ai-20"
+- back
+- back
+- tapOn:
+    id: "fab-register"
+- assertVisible: "오늘 인식 0회 남음"
+- tapOn:
+    id: "btn-shoot"
+- assertVisible: "오늘은 여기까지!.*"
+- back
+- back
+- openLink: "hurryeat://e2e?today=2026-11-06T08:00"
+- tapOn:
+    id: "fab-register"
+- assertVisible: "오늘 인식 20회 남음"

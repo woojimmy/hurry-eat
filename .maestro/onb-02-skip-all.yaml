@@ -1,0 +1,11 @@
+# E2E-ONB-02 전부 건너뛰기
+appId: com.woojimmy.hurryeat
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "btn-skip"
+- assertVisible: "냉장고가 텅 비었네?.*"
+- tapOn:
+    id: "btn-settings"
+- assertVisible: "1일 전, 3일 전 · 오전 9:00"

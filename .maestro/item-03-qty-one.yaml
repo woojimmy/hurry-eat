@@ -1,0 +1,15 @@
+# E2E-ITEM-03 1개만 처리
+appId: com.woojimmy.hurryeat
+---
+- launchApp:
+    clearState: true
+- openLink: "hurryeat://e2e?today=2026-11-05T08:00&reset=1&seed=basic"
+- swipe:
+    from:
+      id: "item-우유"
+    direction: LEFT
+- tapOn:
+    id: "sheet-qty-one"
+- assertVisible:
+    id: "item-우유"
+- assertNotVisible: "우유 ×2"

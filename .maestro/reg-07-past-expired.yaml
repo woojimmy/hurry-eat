@@ -1,0 +1,22 @@
+# E2E-REG-07 지난 날짜 → 기한이 지난 거야
+appId: com.woojimmy.hurryeat
+---
+- launchApp:
+    clearState: true
+- openLink: "hurryeat://e2e?today=2026-11-05T08:00&reset=1&ai=date_only_past"
+- tapOn:
+    id: "fab-register"
+- tapOn:
+    id: "btn-shoot"
+- tapOn:
+    id: "popup-expired"
+- tapOn:
+    id: "input-name"
+- inputText: "요거트"
+- hideKeyboard
+- tapOn:
+    id: "btn-save"
+- tapOn:
+    id: "btn-done"
+- assertVisible: "🚨 기한 지남"
+- assertVisible: "D+16"

@@ -1,0 +1,17 @@
+# E2E-ITEM-01 스와이프 처리 + E2E-ITEM-02 되돌리기
+appId: com.woojimmy.hurryeat
+---
+- launchApp:
+    clearState: true
+- openLink: "hurryeat://e2e?today=2026-11-05T08:00&reset=1&seed=basic"
+- swipe:
+    from:
+      id: "item-두부"
+    direction: LEFT
+- assertNotVisible:
+    id: "item-두부"
+- tapOn:
+    id: "snackbar-undo"
+- assertVisible:
+    id: "item-두부"
+- assertVisible: "D-1"
