@@ -13,7 +13,8 @@ import { useData } from "@/ui/useAsync";
 
 function triggerTime(trigger: unknown): string {
   const value = (trigger as { value?: number } | null)?.value;
-  return value ? dayjs(value).format("MM-DD HH:mm") : "";
+  // E2E 시계 기준으로 보여준다.
+  return value ? dayjs(value + (now().getTime() - Date.now())).format("HH:mm") : "";
 }
 
 /** 디버그 메뉴 (개발·테스트 빌드 전용): 예약된 알림 목록, AI 사용 횟수 바꾸기 */

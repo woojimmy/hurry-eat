@@ -1,8 +1,12 @@
 import { useSyncExternalStore } from "react";
 
-import { rescheduleNotifications } from "@/notifications/schedule";
-
 let version = 0;
+let afterChange: (() => Promise<void>) | null = null;
+
+/** 데이터가 바뀐 뒤 할 일(알림 재예약)을 등록한다. 루트 레이아웃에서 한 번 부른다. */
+export function setAfterDataChange(fn: () => Promise<void>): void {
+  afterChange = fn;
+}
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -17,8 +21,8 @@ function subscribe(listener: () => void) {
 export function onDataChanged(options: { reschedule?: boolean } = {}): void {
   version += 1;
   for (const l of listeners) l();
-  if (options.reschedule !== false) {
-    rescheduleNotifications().catch((e) => console.warn("알림 재예약 실패", e));
+  if (options.reschedule !== false && afterChange) {
+    afterChange().catch((e) => console.warn("알림 재예약 실패", e));
   }
 }
 

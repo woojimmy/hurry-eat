@@ -1,18 +1,3 @@
-import {
-  AIError,
-  AIErrorCode,
-  getAI,
-  getGenerativeModel,
-  GoogleAIBackend,
-  Schema,
-  type GenerationConfig,
-} from "@react-native-firebase/ai";
-import { getApp } from "@react-native-firebase/app";
-import {
-  initializeAppCheck,
-  ReactNativeFirebaseAppCheckProvider,
-  type AppCheck,
-} from "@react-native-firebase/app-check";
 import Constants from "expo-constants";
 
 import type { AiRecognition } from "@/domain/dateInference";
@@ -25,18 +10,6 @@ import { consumeOne, getRemainingToday } from "./usageLimit";
 
 /** 무료 티어 Flash-Lite급 모델. 바꿔야 하면 EXPO_PUBLIC_GEMINI_MODEL로 덮어쓴다. */
 const MODEL = process.env.EXPO_PUBLIC_GEMINI_MODEL || "gemini-2.5-flash-lite";
-
-const responseSchema = Schema.object({
-  properties: {
-    expiry_date: Schema.string({ nullable: true, description: "소비기한 또는 유통기한, YYYY-MM-DD" }),
-    expiry_type: Schema.enumString({ enum: ["use_by", "best_before"], nullable: true }),
-    manufactured_date: Schema.string({ nullable: true, description: "제조일자, YYYY-MM-DD" }),
-    date_source: Schema.enumString({ enum: ["printed_label", "date_only"] }),
-    name: Schema.string({ nullable: true }),
-    brand: Schema.string({ nullable: true }),
-    confidence: Schema.number(),
-  },
-});
 
 function prompt(todayStr: string): string {
   return `한국 식품 포장지 사진이다. 인쇄된 날짜와 제품 정보를 읽어 JSON으로 답해.
@@ -55,26 +28,22 @@ export type RecognizeResult =
   | { ok: true; data: AiRecognition }
   | { ok: false; reason: "limit" | "offline" | "busy" | "failed" | "unavailable" };
 
-let appCheck: AppCheck | null = null;
+type FirebaseAi = typeof import("./firebase");
 
-function setupFirebase() {
+/**
+ * Firebase 모듈은 google-services.json으로 빌드했을 때만 불러온다.
+ * 네이티브 Firebase 앱이 없는 빌드에서 불러오면 App Check 모듈이 바로 죽기 때문이다.
+ */
+function loadFirebase(): FirebaseAi | null {
   if (!Constants.expoConfig?.extra?.hasFirebase) return null;
-  const app = getApp();
-  if (!appCheck) {
-    const provider = new ReactNativeFirebaseAppCheckProvider();
-    provider.configure({
-      android: { provider: __DEV__ ? "debug" : "playIntegrity" },
-      apple: { provider: __DEV__ ? "debug" : "appAttestWithDeviceCheckFallback" },
-    });
-    appCheck = initializeAppCheck(app, { provider, isTokenAutoRefreshEnabled: true });
-  }
-  return { app, appCheck };
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  return require("./firebase") as FirebaseAi;
 }
 
 /** 앱 시작 시 한 번 불러 App Check 토큰을 미리 준비한다. */
 export function initAi(): void {
   try {
-    setupFirebase();
+    loadFirebase()?.setupFirebase();
   } catch (e) {
     console.warn("Firebase 초기화 실패", e);
   }
@@ -110,34 +79,16 @@ export async function recognize(base64Jpeg: string): Promise<RecognizeResult> {
     return !f || f === "error" ? { ok: false, reason: "failed" } : { ok: true, data: f };
   }
 
-  let fb: ReturnType<typeof setupFirebase>;
-  try {
-    fb = setupFirebase();
-  } catch {
-    fb = null;
-  }
+  const fb = loadFirebase();
   if (!fb) return { ok: false, reason: "unavailable" };
 
   await consumeOne();
   try {
-    const ai = getAI(fb.app, { backend: new GoogleAIBackend(), appCheck: fb.appCheck });
-    const generationConfig: GenerationConfig = {
-      temperature: 0,
-      responseMimeType: "application/json",
-      responseSchema,
-      ...(MODEL.startsWith("gemini-2.5") ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
-    };
-    const model = getGenerativeModel(ai, { model: MODEL, generationConfig });
-    const result = await model.generateContent([
-      prompt(today()),
-      { type: "inlineData", inlineData: { mimeType: "image/jpeg", data: base64Jpeg } },
-    ]);
-    return { ok: true, data: sanitize(JSON.parse(result.response.text())) };
+    const text = await fb.generate(MODEL, prompt(today()), base64Jpeg);
+    return { ok: true, data: sanitize(JSON.parse(text)) };
   } catch (e) {
-    if (e instanceof AIError) {
-      if (e.code === AIErrorCode.FETCH_ERROR) return { ok: false, reason: "offline" };
-      if (e.customErrorData?.status === 429) return { ok: false, reason: "busy" };
-    }
+    const reason = fb.classifyError(e);
+    if (reason) return { ok: false, reason };
     console.warn("AI 인식 실패", e);
     return { ok: false, reason: "failed" };
   }

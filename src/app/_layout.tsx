@@ -11,13 +11,14 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { initAi } from "@/ai/recognize";
 import { getDb } from "@/db/client";
 import { getSetting } from "@/db/settings";
-import { ensureChannel } from "@/notifications/schedule";
+import { ensureChannel, rescheduleNotifications } from "@/notifications/schedule";
 import { BootContext } from "@/state/boot";
-import { onDataChanged } from "@/state/events";
+import { onDataChanged, setAfterDataChange } from "@/state/events";
 import { SnackbarProvider } from "@/ui/Snackbar";
 import { colors, fontAssets } from "@/ui/theme";
 
 SplashScreen.preventAutoHideAsync();
+setAfterDataChange(rescheduleNotifications);
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({

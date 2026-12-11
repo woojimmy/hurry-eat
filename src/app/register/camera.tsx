@@ -168,9 +168,13 @@ export default function CameraScreen() {
           <View style={styles.denied}>
             <Text style={styles.guideText}>{copy.cameraDenied}</Text>
             <Button
-              title={permission.canAskAgain ? "카메라 허용하기" : "설정에서 허용하기"}
+              title="카메라 허용하기"
               compact
-              onPress={() => (permission.canAskAgain ? requestPermission() : Linking.openSettings())}
+              onPress={async () => {
+                // 다시 묻지 못하는 상태면 시스템 설정으로 보낸다.
+                const res = await requestPermission();
+                if (!res.granted && !res.canAskAgain) Linking.openSettings();
+              }}
             />
           </View>
         ) : null}

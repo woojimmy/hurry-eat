@@ -269,7 +269,7 @@ export default function Confirm() {
                 accessibilityLabel="이름"
                 value={form.name}
                 onChangeText={(v) => set("name", v)}
-                placeholder="우유"
+                placeholder="예) 우유"
                 placeholderTextColor={colors.inkMuted}
                 style={[styles.input, ai.has("name") && styles.inputAi]}
                 maxLength={40}
@@ -282,7 +282,7 @@ export default function Confirm() {
                 accessibilityLabel="브랜드"
                 value={form.brand}
                 onChangeText={(v) => set("brand", v)}
-                placeholder="서울우유"
+                placeholder="예) 서울우유"
                 placeholderTextColor={colors.inkMuted}
                 style={[styles.input, ai.has("brand") && styles.inputAi]}
                 maxLength={40}
